@@ -1,0 +1,22 @@
+{% extends 'fish_nursery/base.html' %}
+{% block content %}
+<h2>الأحواض</h2>
+<a href="{% url 'tank_add' %}">+ إضافة حوض</a>
+<table border="1" cellpadding="6">
+  <tr><th>الاسم</th><th>السعة</th><th>نوع الماء</th><th>الموقع</th><th>إجراءات</th></tr>
+  {% for t in tanks %}
+  <tr>
+    <td>{{ t.name }}</td>
+    <td>{{ t.capacity }}</td>
+    <td>{{ t.get_water_type_display }}</td>
+    <td>{{ t.location }}</td>
+    <td>
+      <a href="{% url 'tank_edit' t.pk %}">تعديل</a>
+      <a href="{% url 'tank_delete' t.pk %}">حذف</a>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="5">لا توجد أحواض بعد.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

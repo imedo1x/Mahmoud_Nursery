@@ -1,0 +1,22 @@
+{% extends 'fish_nursery/base.html' %}
+{% block content %}
+<h2>الأسماك الصغيرة</h2>
+<a href="{% url 'fish_add' %}">+ إضافة سمكة</a>
+<table border="1" cellpadding="6">
+  <tr><th>النوع</th><th>الحوض</th><th>الحالة الصحية</th><th>تاريخ الميلاد</th><th>إجراءات</th></tr>
+  {% for f in fishes %}
+  <tr>
+    <td>{{ f.species }}</td>
+    <td>{{ f.tank.name }}</td>
+    <td>{{ f.get_health_status_display }}</td>
+    <td>{{ f.birth_date|default:"-" }}</td>
+    <td>
+      <a href="{% url 'fish_edit' f.pk %}">تعديل</a>
+      <a href="{% url 'fish_delete' f.pk %}">حذف</a>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="5">لا توجد أسماك مُسجّلة.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
