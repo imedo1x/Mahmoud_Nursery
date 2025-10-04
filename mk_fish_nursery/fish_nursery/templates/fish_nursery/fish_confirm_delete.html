@@ -1,0 +1,24 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}تأكيد حذف السمكة - نظام حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <h2>تأكيد حذف السمكة</h2>
+    
+    <div class="confirmation-container">
+        <p>هل أنت متأكد أنك تريد حذف السمكة "<strong>{{ object.species }}</strong>" من الحوض "<strong>{{ object.tank.name }}</strong>"؟</p>
+        
+        <div class="info-box">
+            <p>سيتم حذف جميع المعلومات المرتبطة بهذه السمكة.</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <a href="{% url 'fish_list' %}" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-danger">حذف</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

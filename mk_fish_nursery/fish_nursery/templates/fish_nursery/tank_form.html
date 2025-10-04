@@ -1,0 +1,59 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}تعديل الحوض{% else %}إضافة حوض جديد{% endif %} - نظام حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <h2>{% if object %}تعديل الحوض: {{ object.name }}{% else %}إضافة حوض جديد{% endif %}</h2>
+    
+    <div class="form-container">
+        <form method="post" class="data-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">اسم الحوض:</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    <div class="error">{{ form.name.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.capacity.id_for_label }}">السعة (عدد الأسماك):</label>
+                {{ form.capacity }}
+                {% if form.capacity.errors %}
+                    <div class="error">{{ form.capacity.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.water_type.id_for_label }}">نوع الماء:</label>
+                {{ form.water_type }}
+                {% if form.water_type.errors %}
+                    <div class="error">{{ form.water_type.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.location.id_for_label }}">الموقع:</label>
+                {{ form.location }}
+                {% if form.location.errors %}
+                    <div class="error">{{ form.location.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.notes.id_for_label }}">ملاحظات:</label>
+                {{ form.notes }}
+                {% if form.notes.errors %}
+                    <div class="error">{{ form.notes.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'tank_list' %}" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-primary">{% if object %}تحديث{% else %}إضافة{% endif %}</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

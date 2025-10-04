@@ -1,0 +1,24 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}تأكيد حذف المعتن - نظام حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <h2>تأكيد حذف المعتن</h2>
+    
+    <div class="confirmation-container">
+        <p>هل أنت متأكد أنك تريد حذف المعتن "<strong>{{ object.name }}</strong>"؟</p>
+        
+        <div class="info-box">
+            <p>سيتم إزالة هذا المعتن من جميع جداول العناية، لكن الجداول نفسها ستبقى موجودة.</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <a href="{% url 'caretaker_list' %}" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-danger">حذف</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

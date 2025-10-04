@@ -1,0 +1,246 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}لوحة التحكم - نظام إدارة حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <div class="dashboard-header">
+        <div class="dashboard-title">
+            <h2>مرحباً بك في نظام إدارة حضانة الأسماك</h2>
+            <p>لوحة التحكم الرئيسية - نظرة عامة على النظام</p>
+        </div>
+        
+        <div class="dashboard-actions">
+            <a href="{% url 'tank_add' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> إضافة حوض جديد
+            </a>
+            <a href="{% url 'schedule_list' %}" class="btn btn-secondary">
+                <i class="fas fa-calendar-alt"></i> عرض الجداول
+            </a>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card primary">
+            <div class="stat-icon">
+                <i class="fas fa-water"></i>
+            </div>
+            <div class="stat-content">
+                <h3>الأحواض</h3>
+                <p class="stat-number">{{ tanks.count }}</p>
+                <p class="stat-description">إجمالي عدد الأحواض</p>
+            </div>
+        </div>
+        
+        <div class="stat-card success">
+            <div class="stat-icon">
+                <i class="fas fa-fish"></i>
+            </div>
+            <div class="stat-content">
+                <h3>الأسماك</h3>
+                <p class="stat-number">{{ fishes.count }}</p>
+                <p class="stat-description">إجمالي عدد الأسماك</p>
+            </div>
+        </div>
+        
+        <div class="stat-card warning">
+            <div class="stat-icon">
+                <i class="fas fa-user-friends"></i>
+            </div>
+            <div class="stat-content">
+                <h3>المعتنون</h3>
+                <p class="stat-number">{{ caretakers.count }}</p>
+                <p class="stat-description">إجمالي عدد المعتنون</p>
+            </div>
+        </div>
+        
+        <div class="stat-card info">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-content">
+                <h3>الجداول النشطة</h3>
+                <p class="stat-number">{{ active_schedules.count }}</p>
+                <p class="stat-description">المهام القادمة خلال 7 أيام</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <div class="dashboard-left">
+            <div class="card">
+                <div class="card-header">
+                    <h3>الأحواض الأخيرة</h3>
+                    <a href="{% url 'tank_list' %}" class="view-all">عرض الكل</a>
+                </div>
+                <div class="card-body">
+                    {% if tanks %}
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>السعة</th>
+                                    <th>نوع الماء</th>
+                                    <th>الأسماك</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tank in tanks|slice:":5" %}
+                                    <tr>
+                                        <td>{{ tank.name }}</td>
+                                        <td>{{ tank.capacity }}</td>
+                                        <td>
+                                            {% if tank.water_type == 'fresh' %}
+                                                <span class="badge badge-primary">ماء عذب</span>
+                                            {% else %}
+                                                <span class="badge badge-info">ماء مالح</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ tank.fishes.count }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-water"></i>
+                            <p>لا توجد أحواض مسجلة بعد</p>
+                            <a href="{% url 'tank_add' %}" class="btn btn-primary">إضافة أول حوض</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>الأسماك التي تحتاج عناية</h3>
+                    <a href="{% url 'fish_list' %}?health_status=sick,care" class="view-all">عرض الكل</a>
+                </div>
+                <div class="card-body">
+                    {% with sick_fish=care_needed_fish|slice:":5" %}
+                        {% if sick_fish %}
+                            <div class="health-alerts">
+                                {% for fish in sick_fish %}
+                                    <div class="health-alert {% if fish.health_status == 'sick' %}alert-danger{% else %}alert-warning{% endif %}">
+                                        <div class="alert-icon">
+                                            <i class="fas {% if fish.health_status == 'sick' %}fa-exclamation-triangle{% else %}fa-exclamation-circle{% endif %}"></i>
+                                        </div>
+                                        <div class="alert-content">
+                                            <h4>{{ fish.species }}</h4>
+                                            <p>الحوض: {{ fish.tank.name }}</p>
+                                            <p class="status-tag {% if fish.health_status == 'sick' %}status-sick{% else %}status-care{% endif %}">
+                                                {% if fish.health_status == 'sick' %}مريضة{% else %}بحاجة لعناية{% endif %}
+                                            </p>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-state success-state">
+                                <i class="fas fa-smile-beam"></i>
+                                <p>لا توجد أسماك تحتاج عناية في الوقت الحالي</p>
+                                <p class="subtext">جميع الأسماك في حالة صحية جيدة</p>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-right">
+            <div class="card full-height">
+                <div class="card-header">
+                    <h3>المهام القادمة</h3>
+                    <a href="{% url 'schedule_list' %}" class="view-all">عرض الكل</a>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_schedules %}
+                        <div class="schedule-timeline">
+                            {% for schedule in upcoming_schedules %}
+                                <div class="timeline-item {% if forloop.first %}current{% endif %}">
+                                    <div class="timeline-date">
+                                        <span class="date">{{ schedule.date|date:"d" }}</span>
+                                        <span class="month">{{ schedule.date|date:"M" }}</span>
+                                    </div>
+                                    <div class="timeline-content {% if forloop.first %}current-task{% endif %}">
+                                        <div class="task-header">
+                                            {% if schedule.task == 'feed' %}
+                                                <span class="task-icon feed"><i class="fas fa-utensils"></i></span>
+                                            {% elif schedule.task == 'clean' %}
+                                                <span class="task-icon clean"><i class="fas fa-broom"></i></span>
+                                            {% else %}
+                                                <span class="task-icon check"><i class="fas fa-stethoscope"></i></span>
+                                            {% endif %}
+                                            <span class="task-title">
+                                                {% if schedule.task == 'feed' %}
+                                                    إطعام
+                                                {% elif schedule.task == 'clean' %}
+                                                    تنظيف
+                                                {% else %}
+                                                    متابعة صحية
+                                                {% endif %}
+                                            </span>
+                                            {% if forloop.first %}
+                                                <span class="task-badge">مهمة اليوم</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="task-details">
+                                            <p><strong>الحوض:</strong> {{ schedule.tank.name }}</p>
+                                            <p><strong>المعتنى:</strong> {{ schedule.caretaker.name|default:"غير محدد" }}</p>
+                                            {% if schedule.notes %}
+                                                <p class="task-notes"><i class="fas fa-sticky-note"></i> {{ schedule.notes|truncatechars:50 }}</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-alt"></i>
+                            <p>لا توجد مهام مجدولة في الأيام القادمة</p>
+                            <a href="{% url 'schedule_add' %}" class="btn btn-primary">جدولة مهمة جديدة</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <h3>الإجراءات السريعة</h3>
+                <div class="actions-grid">
+                    <a href="{% url 'tank_add' %}" class="action-card primary">
+                        <div class="action-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <h4>إضافة حوض</h4>
+                        <p>إنشاء حوض جديد</p>
+                    </a>
+                    
+                    <a href="{% url 'fish_add' %}" class="action-card success">
+                        <div class="action-icon">
+                            <i class="fas fa-fish"></i>
+                        </div>
+                        <h4>إضافة سمكة</h4>
+                        <p>تسجيل سمكة جديدة</p>
+                    </a>
+                    
+                    <a href="{% url 'caretaker_add' %}" class="action-card warning">
+                        <div class="action-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h4>إضافة معتن</h4>
+                        <p>إضافة موظف جديد</p>
+                    </a>
+                    
+                    <a href="{% url 'schedule_add' %}" class="action-card info">
+                        <div class="action-icon">
+                            <i class="fas fa-calendar-plus"></i>
+                        </div>
+                        <h4>جدولة مهمة</h4>
+                        <p>إضافة مهمة جديدة</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

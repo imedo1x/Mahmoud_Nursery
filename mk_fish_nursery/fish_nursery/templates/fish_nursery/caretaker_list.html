@@ -1,0 +1,43 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}قائمة المعتنين - نظام حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <h2>قائمة المعتنين</h2>
+    
+    <div class="actions">
+        <a href="{% url 'caretaker_add' %}" class="btn btn-primary">إضافة معتن جديد</a>
+    </div>
+    
+    {% if caretakers %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الهاتف</th>
+                    <th>سنوات الخبرة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for caretaker in caretakers %}
+                    <tr>
+                        <td>{{ caretaker.name }}</td>
+                        <td>{{ caretaker.phone|default:"غير محدد" }}</td>
+                        <td>{{ caretaker.experience_years }} سنة</td>
+                        <td class="actions-cell">
+                            <a href="{% url 'caretaker_edit' caretaker.id %}" class="btn btn-small btn-edit">تعديل</a>
+                            <a href="{% url 'caretaker_delete' caretaker.id %}" class="btn btn-small btn-delete">حذف</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>لا توجد معنون مسجلين بعد</p>
+            <a href="{% url 'caretaker_add' %}" class="btn btn-primary">إضافة أول معتن</a>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}تأكيد حذف جدول العناية - نظام حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <h2>تأكيد حذف جدول العناية</h2>
+    
+    <div class="confirmation-container">
+        <p>هل أنت متأكد أنك تريد حذف جدول العناية في "<strong>{{ object.date|date:"Y-m-d" }}</strong>" للمهمة "<strong>{{ object.get_task_display }}</strong>"؟</p>
+        
+        <div class="info-box">
+            <p>الحوض: {{ object.tank.name }}</p>
+            {% if object.caretaker %}
+                <p>المُعتني: {{ object.caretaker.name }}</p>
+            {% endif %}
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <a href="{% url 'schedule_list' %}" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-danger">حذف</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

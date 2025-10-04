@@ -1,0 +1,28 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}تأكيد حذف الحوض - نظام حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <h2>تأكيد حذف الحوض</h2>
+    
+    <div class="confirmation-container">
+        <p>هل أنت متأكد أنك تريد حذف الحوض "<strong>{{ object.name }}</strong>"؟</p>
+        
+        <div class="info-box">
+            <p>سيتم حذف جميع المعلومات المرتبطة بهذا الحوض، بما في ذلك:</p>
+            <ul>
+                <li>الأسماك في هذا الحوض ({{ object.fishes.count }})</li>
+                <li>جداول العناية المرتبطة</li>
+            </ul>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <a href="{% url 'tank_list' %}" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-danger">حذف</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

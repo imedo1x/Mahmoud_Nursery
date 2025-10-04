@@ -1,0 +1,53 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}جداول العناية - نظام حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <h2>جداول العناية</h2>
+    
+    <div class="actions">
+        <a href="{% url 'schedule_add' %}" class="btn btn-primary">إضافة جدول جديد</a>
+    </div>
+    
+    {% if schedules %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>المهمة</th>
+                    <th>المُعتني</th>
+                    <th>الحوض</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for schedule in schedules %}
+                    <tr>
+                        <td>{{ schedule.date|date:"Y-m-d" }}</td>
+                        <td>
+                            {% if schedule.task == 'feed' %}
+                                إطعام
+                            {% elif schedule.task == 'clean' %}
+                                تنظيف
+                            {% else %}
+                                متابعة صحية
+                            {% endif %}
+                        </td>
+                        <td>{{ schedule.caretaker.name|default:"غير محدد" }}</td>
+                        <td>{{ schedule.tank.name }}</td>
+                        <td class="actions-cell">
+                            <a href="{% url 'schedule_edit' schedule.id %}" class="btn btn-small btn-edit">تعديل</a>
+                            <a href="{% url 'schedule_delete' schedule.id %}" class="btn btn-small btn-delete">حذف</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>لا توجد جداول عناية مسجلة بعد</p>
+            <a href="{% url 'schedule_add' %}" class="btn btn-primary">إضافة أول جدول</a>
+        </div>
+    {% endif %}
+{% endblock %}x

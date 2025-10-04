@@ -1,22 +1,74 @@
 {% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}قائمة الأحواض - نظام حضانة الأسماك{% endblock %}
+
 {% block content %}
-<h2>الأحواض</h2>
-<a href="{% url 'tank_add' %}">+ إضافة حوض</a>
-<table border="1" cellpadding="6">
-  <tr><th>الاسم</th><th>السعة</th><th>نوع الماء</th><th>الموقع</th><th>إجراءات</th></tr>
-  {% for t in tanks %}
-  <tr>
-    <td>{{ t.name }}</td>
-    <td>{{ t.capacity }}</td>
-    <td>{{ t.get_water_type_display }}</td>
-    <td>{{ t.location }}</td>
-    <td>
-      <a href="{% url 'tank_edit' t.pk %}">تعديل</a>
-      <a href="{% url 'tank_delete' t.pk %}">حذف</a>
-    </td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="5">لا توجد أحواض بعد.</td></tr>
-  {% endfor %}
-</table>
+    <h2>قائمة الأحواض</h2>
+    
+    <div class="actions">
+        <a href="{% url 'tank_add' %}" class="btn btn-primary">إضافة حوض جديد</a>
+    </div>
+    
+    <div class="dashboard">
+        <div class="dashboard-item">
+            <h3>إحصائيات الأحواض</h3>
+            <p>إجمالي الأحواض: <strong>{{ tanks.count }}</strong></p>
+            <p>الأسماك الكلية: <strong>{{ fishes.count }}</strong></p>
+            <p>المعتنون النشطون: <strong>{{ caretakers.count }}</strong></p>
+        </div>
+        
+        <div class="dashboard-item">
+            <h3>أحدث الجداول</h3>
+            {% if schedules %}
+                <ul>
+                    {% for schedule in schedules %}
+                        <li>{{ schedule.date }} - {{ schedule.get_task_display }} (الحوض: {{ schedule.tank.name }})</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>لا توجد جداول عناية</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if tanks %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>اسم الحوض</th>
+                    <th>السعة</th>
+                    <th>نوع الماء</th>
+                    <th>الموقع</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tank in tanks %}
+                    <tr>
+                        <td>{{ tank.name }}</td>
+                        <td>{{ tank.capacity }}</td>
+                        <td>
+                            {% if tank.water_type == 'fresh' %}
+                                ماء عذب
+                            {% else %}
+                                ماء مالح
+                            {% endif %}
+                        </td>
+                        <td>{{ tank.location|default:"غير محدد" }}</td>
+                        <td class="actions-cell">
+                            <a href="{% url 'fish_list' %}?tank={{ tank.id }}" class="btn btn-small">الأسماك</a>
+                            <a href="{% url 'tank_edit' tank.id %}" class="btn btn-small btn-edit">تعديل</a>
+                            <a href="{% url 'tank_delete' tank.id %}" class="btn btn-small btn-delete">حذف</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>لا توجد أحواض مسجلة بعد</p>
+            <a href="{% url 'tank_add' %}" class="btn btn-primary">إضافة أول حوض</a>
+        </div>
+    {% endif %}
 {% endblock %}

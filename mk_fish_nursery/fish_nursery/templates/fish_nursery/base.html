@@ -1,18 +1,69 @@
-<!doctype html>
+{% load static %}
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <title>حضانة الأسماك</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>body{font-family:Tahoma,Arial;margin:20px} a{margin:0 6px}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}نظام إدارة حضانة الأسماك{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'fish_nursery/styles.css' %}">
 </head>
 <body>
-  <h1>حضانة الأسماك</h1>
-  <nav>
-    <a href="{% url 'tank_list' %}">الأحواض</a> |
-    <a href="{% url 'fish_list' %}">الأسماك الصغيرة</a>
-  </nav>
-  <hr>
-  {% block content %}{% endblock %}
+    <div class="container">
+        <header class="main-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-fish"></i>
+                </div>
+                <h1>نظام إدارة حضانة الأسماك</h1>
+            </div>
+            
+            <nav class="main-nav">
+                <ul>
+                    <li class="nav-item {% if request.path == '/' %}active{% endif %}">
+                        <a href="{% url 'tank_list' %}">
+                            <i class="fas fa-water"></i> الأحواض
+                        </a>
+                    </li>
+                    <li class="nav-item {% if 'fish' in request.path %}active{% endif %}">
+                        <a href="{% url 'fish_list' %}">
+                            <i class="fas fa-fish"></i> الأسماك الصغيرة
+                        </a>
+                    </li>
+                    <li class="nav-item {% if 'caretaker' in request.path %}active{% endif %}">
+                        <a href="{% url 'caretaker_list' %}">
+                            <i class="fas fa-user-friends"></i> المعتنون
+                        </a>
+                    </li>
+                    <li class="nav-item {% if 'schedule' in request.path %}active{% endif %}">
+                        <a href="{% url 'schedule_list' %}">
+                            <i class="fas fa-calendar-alt"></i> جداول العناية
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-fish"></i>
+                    <span>نظام إدارة حضانة الأسماك</span>
+                </div>
+                <p>© {{ year|default:2025 }} جميع الحقوق محفوظة</p>
+                <div class="footer-stats">
+                    <span>إجمالي الأحواض: {{ total_tanks|default:0 }}</span>
+                    <span>إجمالي الأسماك: {{ total_fishes|default:0 }}</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <script src="{% static 'fish_nursery/js/dashboard.js' %}"></script>
 </body>
 </html>

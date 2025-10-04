@@ -1,0 +1,52 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}تعديل السمكة{% else %}إضافة سمكة جديدة{% endif %} - نظام حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <h2>{% if object %}تعديل السمكة: {{ object.species }}{% else %}إضافة سمكة جديدة{% endif %}</h2>
+    
+    <div class="form-container">
+        <form method="post" class="data-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.species.id_for_label }}">النوع:</label>
+                {{ form.species }}
+                {% if form.species.errors %}
+                    <div class="error">{{ form.species.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.birth_date.id_for_label }}">تاريخ الميلاد:</label>
+                {{ form.birth_date }}
+                {% if form.birth_date.errors %}
+                    <div class="error">{{ form.birth_date.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Corrected health status field - dropdown menu -->
+            <div class="form-group">
+                <label for="{{ form.health_status.id_for_label }}">الحالة الصحية:</label>
+                {{ form.health_status }}
+                {% if form.health_status.errors %}
+                    <div class="error">{{ form.health_status.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.tank.id_for_label }}">الحوض:</label>
+                {{ form.tank }}
+                {% if form.tank.errors %}
+                    <div class="error">{{ form.tank.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'fish_list' %}" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-primary">{% if object %}تحديث{% else %}إضافة{% endif %}</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

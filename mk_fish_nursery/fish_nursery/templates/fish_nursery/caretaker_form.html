@@ -1,0 +1,43 @@
+{% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}تعديل المعتن{% else %}إضافة معتن جديد{% endif %} - نظام حضانة الأسماك{% endblock %}
+
+{% block content %}
+    <h2>{% if object %}تعديل المعتن: {{ object.name }}{% else %}إضافة معتن جديد{% endif %}</h2>
+    
+    <div class="form-container">
+        <form method="post" class="data-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">الاسم:</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    <div class="error">{{ form.name.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.phone.id_for_label }}">الهاتف:</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                    <div class="error">{{ form.phone.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.experience_years.id_for_label }}">سنوات الخبرة:</label>
+                {{ form.experience_years }}
+                {% if form.experience_years.errors %}
+                    <div class="error">{{ form.experience_years.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'caretaker_list' %}" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-primary">{% if object %}تحديث{% else %}إضافة{% endif %}</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

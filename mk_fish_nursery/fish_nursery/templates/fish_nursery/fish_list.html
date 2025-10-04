@@ -1,22 +1,69 @@
 {% extends 'fish_nursery/base.html' %}
+{% load static %}
+
+{% block title %}قائمة الأسماك الصغيرة - نظام حضانة الأسماك{% endblock %}
+
 {% block content %}
-<h2>الأسماك الصغيرة</h2>
-<a href="{% url 'fish_add' %}">+ إضافة سمكة</a>
-<table border="1" cellpadding="6">
-  <tr><th>النوع</th><th>الحوض</th><th>الحالة الصحية</th><th>تاريخ الميلاد</th><th>إجراءات</th></tr>
-  {% for f in fishes %}
-  <tr>
-    <td>{{ f.species }}</td>
-    <td>{{ f.tank.name }}</td>
-    <td>{{ f.get_health_status_display }}</td>
-    <td>{{ f.birth_date|default:"-" }}</td>
-    <td>
-      <a href="{% url 'fish_edit' f.pk %}">تعديل</a>
-      <a href="{% url 'fish_delete' f.pk %}">حذف</a>
-    </td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="5">لا توجد أسماك مُسجّلة.</td></tr>
-  {% endfor %}
-</table>
+    <h2>قائمة الأسماك الصغيرة</h2>
+    
+    <div class="filters">
+        <form method="get" class="filter-form">
+            <div class="form-group">
+                <label for="tank-filter">تصفية حسب الحوض:</label>
+                <select name="tank" id="tank-filter" onchange="this.form.submit()">
+                    <option value="">جميع الأحواض</option>
+                    {% for tank in tanks %}
+                        <option value="{{ tank.id }}" {% if request.GET.tank|add:"0" == tank.id %}selected{% endif %}>
+                            {{ tank.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+        
+        <div class="actions">
+            <a href="{% url 'fish_add' %}" class="btn btn-primary">إضافة سمكة جديدة</a>
+        </div>
+    </div>
+    
+    {% if fishes %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>النوع</th>
+                    <th>تاريخ الميلاد</th>
+                    <th>الحالة الصحية</th>
+                    <th>الحوض</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fish in fishes %}
+                    <tr class="health-{{ fish.health_status }}">
+                        <td>{{ fish.species }}</td>
+                        <td>{{ fish.birth_date|date:"Y-m-d"|default:"غير محدد" }}</td>
+                        <td>
+                            {% if fish.health_status == 'good' %}
+                                <span class="status good">جيدة</span>
+                            {% elif fish.health_status == 'sick' %}
+                                <span class="status sick">مريضة</span>
+                            {% else %}
+                                <span class="status care">بحاجة لعناية</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ fish.tank.name }}</td>
+                        <td class="actions-cell">
+                            <a href="{% url 'fish_edit' fish.id %}" class="btn btn-small btn-edit">تعديل</a>
+                            <a href="{% url 'fish_delete' fish.id %}" class="btn btn-small btn-delete">حذف</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>لا توجد أسماك مسجلة بعد</p>
+            <a href="{% url 'fish_add' %}" class="btn btn-primary">إضافة أول سمكة</a>
+        </div>
+    {% endif %}
 {% endblock %}
